@@ -6,8 +6,8 @@
   "license": "CC BY 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
   "methodologyUrl": "https://doctorpokegogo.com/en/about-methodology/",
-  "version": "2026.11.27.1",
-  "generatedAt": "2026-11-27T00:23:02Z"
+  "version": "2026.11.28.1",
+  "generatedAt": "2026-11-28T00:23:02Z"
  },
  "changes": "Datos transformados y resumidos por GO MetaHub: se ha seleccionado la evaluación de incursiones, emparejado los nombres y omitido las fichas no publicadas en el juego, las formas que solo existen a mitad de un combate y las que no se han podido comprobar. Las cifras, los tiers y los movimientos no se han modificado.",
  "pokemon": [
@@ -1452,7 +1452,7 @@
   {"name":"Rillaboom","dex":812,"types":["grass"],"groups":[],"tier":"S","percentile":90.5,"dps":4976.1,"tdo":153805439,"fast":"Razor Leaf","fastType":"grass","charged":"Frenzy Plant","chargedType":"grass"},
   {"name":"Scorbunny","dex":813,"types":["fire"],"groups":[],"tier":"C","percentile":24.8,"dps":2649.6,"tdo":26579385,"fast":"Fire Spin","fastType":"fire","charged":"Flamethrower","chargedType":"fire"},
   {"name":"Raboot","dex":814,"types":["fire"],"groups":[],"tier":"B","percentile":44.2,"dps":3334.5,"tdo":58449668,"fast":"Fire Spin","fastType":"fire","charged":"Flamethrower","chargedType":"fire"},
-  {"name":"Cinderace","dex":815,"types":["fire"],"groups":[],"tier":"S","percentile":91.9,"dps":5576.1,"tdo":143453888,"fast":"Fire Spin","fastType":"fire","charged":"Pyroball","chargedType":"fire"},
+  {"name":"Cinderace","dex":815,"types":["fire"],"groups":[],"tier":"S","percentile":91.9,"dps":5576.1,"tdo":143453888,"fast":"Fire Spin","fastType":"fire","charged":"Pyro Ball","chargedType":"fire"},
   {"name":"Sobble","dex":816,"types":["water"],"groups":[],"tier":"C","percentile":28.8,"dps":2508.5,"tdo":25163914,"fast":"Water Gun","fastType":"water","charged":"Surf","chargedType":"water"},
   {"name":"Drizzile","dex":817,"types":["water"],"groups":[],"tier":"B","percentile":46.3,"dps":3430,"tdo":54969475,"fast":"Water Gun","fastType":"water","charged":"Surf","chargedType":"water"},
   {"name":"Inteleon","dex":818,"types":["water"],"groups":[],"tier":"S","percentile":88.8,"dps":5586.3,"tdo":115706840,"fast":"Water Gun","fastType":"water","charged":"Hydro Cannon","chargedType":"water"},
