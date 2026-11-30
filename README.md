@@ -155,6 +155,10 @@ npm run preview     # http://localhost:4173
 Cada cambio en `main` se prueba, se compila y se publica en GitHub Pages mediante
 [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
 
+[`fuentes.yml`](.github/workflows/fuentes.yml) ejecuta `npm run test:live` cada lunes a las 07:10 UTC, con dos reintentos
+para no avisar por una caída pasajera. Solo lee: no cambia el repositorio ni publica. Si una fuente cambia de estructura,
+falla y GitHub avisa por correo. También se puede lanzar a mano desde Actions › Fuentes reales › Run workflow.
+
 | Carpeta | Contenido |
 |---|---|
 | `src/data` | Direcciones, descarga, validación, guardado y sincronización |

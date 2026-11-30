@@ -1,0 +1,38 @@
+name: Fuentes reales
+
+# Cada semana comprueba que las fuentes reales conservan la estructura que espera la aplicación (npm run test:live).
+# Solo lee: no cambia el repositorio ni publica nada. Si una fuente ha cambiado, la tarea falla y GitHub avisa por correo;
+# la aplicación sigue mostrando los últimos datos válidos, pero conviene adaptarla.
+# Para pararla: Actions › Fuentes reales › Disable workflow.
+on:
+  schedule:
+    # Lunes a las 07:10 UTC, después de las tareas diarias de datos. GitHub puede retrasarlo.
+    - cron: '10 7 * * 1'
+  workflow_dispatch:
+  # También al cambiar la prueba o esta tarea, para comprobar que siguen funcionando.
+  push:
+    branches: [main]
+    paths: ['tests/live/**', '.github/workflows/fuentes.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fuentes
+  cancel-in-progress: true
+
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      # Hasta dos reintentos por prueba: una caída pasajera de una fuente no debe dar la alarma.
+      - run: npm run test:live -- --retry=2
