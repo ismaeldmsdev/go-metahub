@@ -24,7 +24,7 @@ import {
 import { moveName, pvpLabel, typeName, TYPES } from '../domain/names';
 import { spriteId } from '../domain/sprites';
 import { Caveat, External, Move, MoveLegend, Placeholder, SourceStatus, Weaknesses } from './common';
-import { Head, Pin, type FilterGroup } from './frame';
+import { Head, liftForKeyboard, Pin, type FilterGroup } from './frame';
 import type { Sources } from './hooks';
 import { PokemonImage } from './PokemonImage';
 import { RankCard } from './RankCard';
@@ -104,12 +104,14 @@ interface TierCellsProps<T extends GymTier> {
   counts: Record<T, number>;
   value: T | 'all';
   onChange: (tier: T | 'all') => void;
+  /** Letra y cifra en la misma línea («S 30»), si caben. */
+  inline?: boolean;
 }
 
 /** Todos los tiers a la vista, en celdas iguales. */
-export function TierCells<T extends GymTier>({ tiers, counts, value, onChange }: TierCellsProps<T>) {
+export function TierCells<T extends GymTier>({ tiers, counts, value, onChange, inline = false }: TierCellsProps<T>) {
   return (
-    <div class="tier-filter" role="group" aria-label="Tier" style={{ '--n': tiers.length + 1 }}>
+    <div class={inline ? 'tier-filter tier-inline' : 'tier-filter'} role="group" aria-label="Tier" style={{ '--n': tiers.length + 1 }}>
       <button type="button" aria-pressed={value === 'all'} onClick={() => onChange('all')}>
         Todos
       </button>
@@ -140,6 +142,8 @@ export function Search({ value, onChange, label = 'Buscar Pokémon' }: SearchPro
       placeholder={label}
       aria-label={label}
       autocomplete="off"
+      enterkeyhint="search"
+      onFocus={(e) => liftForKeyboard(e.currentTarget)}
       onInput={(e) => onChange(e.currentTarget.value)}
     />
   );

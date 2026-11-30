@@ -15,13 +15,15 @@ interface Props {
   value?: { text: ComponentChildren; label: string; title?: string; note?: string | false };
   /** Las demás, en dos columnas fijas. */
   metrics?: [string, ComponentChildren][];
+  /** Tipos junto al nombre y cifra arriba: ficha más baja, para listas largas. */
+  compact?: boolean;
 }
 
 /** Ficha de clasificación: puesto y tier, texto, e ilustración con la cifra principal. */
-export function RankCard({ label, types, figure, rank, tier, chip, moves, children, value, metrics = [] }: Props) {
+export function RankCard({ label, types, figure, rank, tier, chip, moves, children, value, metrics = [], compact = false }: Props) {
   const side = rank !== undefined || tier;
   return (
-    <li class={`card rank-card t-${types[0] ?? ''}${side ? '' : ' rank-wide'}`}>
+    <li class={`card rank-card t-${types[0] ?? ''}${side ? '' : ' rank-wide'}${compact ? ' rank-compact' : ''}`}>
       {side && (
         <div class="rank-side">
           {rank !== undefined && <Rank value={rank} />}

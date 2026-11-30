@@ -32,7 +32,8 @@ test.describe('imágenes de Pokémon', () => {
       await expect(figure.locator('.pk-art')).toBeAttached();
       await expect(page.locator('.pk-sprite, .pk-fallback')).toHaveCount(0);
       await expect(figure.locator('.pk-art')).toHaveCSS('opacity', '0');
-      await expect(figure).toHaveCSS('width', hash.startsWith('incursiones/') ? '76px' : '100px');
+      // En PvP, las fichas son compactas.
+      await expect(figure).toHaveCSS('width', hash.startsWith('incursiones/') ? '76px' : hash === 'pvp' ? '80px' : '100px');
     }
     const figure = page.locator('.tc').first().locator('.pk');
     const before = await figure.boundingBox();
@@ -103,6 +104,7 @@ test.describe('imágenes de Pokémon', () => {
     await network(context);
     await page.goto('/#pvp');
     await page.getByRole('button', { name: /Ultra/ }).click();
+    await page.getByRole('button', { name: 'Buscar', exact: true }).click();
     await page.getByRole('searchbox').fill('genesect burn');
     await expect(page.locator('.rank-card').first().locator('.pk')).toHaveText('#649');
     await expect(page.locator('.rank-card').first().locator('img')).toHaveCount(0);

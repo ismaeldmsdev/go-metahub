@@ -42,12 +42,14 @@ let rememberedLeague: League = 1500;
 interface RankingProps {
   target: FormatTarget;
   sources: Sources;
-  /** Volver y el nombre de la copa. Sin ello, la fila fija lleva el buscador. */
+  /** Volver y el nombre de la copa. Sin ello, la fila fija lleva `lead` y la lupa del buscador. */
   back?: ComponentChildren;
+  /** Lo que va al principio de la fila fija, como las ligas. */
+  lead?: ComponentChildren;
   children: ComponentChildren;
 }
 
-function Ranking({ target, sources, back, children }: RankingProps) {
+function Ranking({ target, sources, back, lead, children }: RankingProps) {
   const source = useFormat(target);
   const [variant, setVariant] = useState<FormatVariant>('all');
   const [search, setSearch] = useState('');
@@ -69,6 +71,11 @@ function Ranking({ target, sources, back, children }: RankingProps) {
     <>
       <Pin
         search={search}
+        searchBox={back ? undefined : find}
+        onSearchClose={() => {
+          setSearch('');
+          setShown(PAGE);
+        }}
         groups={[
           {
             label: 'Variante',
@@ -81,7 +88,7 @@ function Ranking({ target, sources, back, children }: RankingProps) {
           },
         ]}
       >
-        {back ?? find}
+        {back ?? lead}
       </Pin>
       {children}
       <div class="meta">
@@ -178,19 +185,20 @@ export function MegaView({ sources, initial }: { sources: Sources; initial: Leag
     );
   }
   const format = formatFor({ kind: 'league', league, mega: true }, pvp.data.formats);
+  const leagues = (
+    <LeagueButtons
+      league={league}
+      onChange={(next) => {
+        rememberedLeague = next;
+        setLeague(next);
+      }}
+    />
+  );
   return (
     <>
-      <Head>
-        <LeagueButtons
-          league={league}
-          onChange={(next) => {
-            rememberedLeague = next;
-            setLeague(next);
-          }}
-        />
-      </Head>
+      {!format && <Head>{leagues}</Head>}
       {format ? (
-        <Ranking key={league} target={{ cup: format.cup, cp: format.cp }} sources={sources}>
+        <Ranking key={league} target={{ cup: format.cup, cp: format.cp }} sources={sources} lead={leagues}>
           <Rules format={format} sources={sources} />
         </Ranking>
       ) : (

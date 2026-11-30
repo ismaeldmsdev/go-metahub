@@ -59,6 +59,9 @@ test.describe('cabecera al desplazarse', () => {
     await network(context);
     await open(page, 'pvp');
     await page.evaluate(() => window.scrollTo(0, 2500));
+    // Ligas, lupa y Filtros siguen a la vista a media lista.
+    await expect(page.locator('.pin').getByRole('button', { name: /Ultra/ })).toBeInViewport();
+    await page.getByRole('button', { name: 'Buscar', exact: true }).click();
     await page.getByRole('searchbox').fill('tinkaton');
     await expect(page.locator('.rank-card')).toHaveCount(1);
     await expect(page.locator('.rank-card')).toBeInViewport({ ratio: 1 });
@@ -78,6 +81,68 @@ test.describe('cabecera al desplazarse', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(button).toBeFocused();
     expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  });
+});
+
+test.describe('móvil', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 440, height: 894 } });
+
+  test('PvP: ligas, lupa y Filtros en una fila fija de 44 px que no tapa la lista', async ({ page, context }) => {
+    await network(context);
+    await open(page, 'pvp');
+    const row = page.locator('.pin > .pin-row').first();
+    for (const name of [/Super/, /Ultra/, /Máster/, /^Buscar$/, /Filtros/]) {
+      const box = await row.getByRole('button', { name }).boundingBox();
+      expect(box!.height, String(name)).toBeGreaterThanOrEqual(44);
+      expect(box!.width, String(name)).toBeGreaterThanOrEqual(44);
+    }
+    // La insignia de tier sigue en cada ficha.
+    await expect(page.locator('.rank-card').first().locator('.rank-side .tier')).toHaveText(/S/);
+    await page.evaluate(() => window.scrollTo(0, 2600));
+    const pin = await page.locator('.pin').boundingBox();
+    expect(pin!.y).toBe(0);
+    expect(pin!.height).toBeLessThanOrEqual(64);
+  });
+
+  test('al buscar, la fila fija sube arriba y los resultados quedan encima del teclado', async ({ page, context }) => {
+    await network(context);
+    await open(page, 'pvp');
+    await page.getByRole('button', { name: 'Buscar', exact: true }).tap();
+    await page.keyboard.type('dra');
+    await expect(page.getByRole('button', { name: 'Quitar filtros' })).toBeVisible();
+    await expect(page.locator('.rank-card').first()).toBeVisible();
+    const { pin, first } = await page.evaluate(() => ({
+      pin: document.querySelector('.pin')!.getBoundingClientRect().toJSON(),
+      first: document.querySelector('.rank-card')!.getBoundingClientRect().top,
+    }));
+    expect(pin.top).toBe(0);
+    // Un teclado de iPhone ocupa unos 356 px: la primera ficha empieza por encima.
+    expect(first).toBeLessThan(894 - 356 - 100);
+    // Mientras se escribe, la barra inferior no ocupa sitio.
+    await expect(page.locator('.nav')).toBeHidden();
+  });
+
+  test('horizontal con poca altura: la cabecera se va con la página y solo queda la fila fija', async ({ page, context }) => {
+    await page.setViewportSize({ width: 932, height: 430 });
+    await network(context);
+    await open(page, 'pvp');
+    await page.evaluate(() => window.scrollTo(0, 2600));
+    const pin = await page.locator('.pin').boundingBox();
+    expect(pin!.y).toBe(0);
+    await expect(page.locator('.topbar')).not.toBeInViewport();
+  });
+
+  test('navegación activa legible y franja del reloj del color de la cabecera', async ({ page, context }) => {
+    await network(context);
+    await open(page, 'pvp');
+    const icon = page.locator('.nav a[aria-current] .nav-icon');
+    await expect(icon).toHaveCSS('color', 'rgb(43, 26, 0)');
+    await expect(page.locator('meta[name="theme-color"][media*="light"]')).toHaveAttribute('content', '#ffffff');
+    await expect(page.locator('meta[name="theme-color"][media*="dark"]')).toHaveAttribute('content', '#183c40');
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(icon).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    // Las demás secciones se leen sobre la barra blanca.
+    await expect(page.locator('.nav a:not([aria-current])').first()).not.toHaveCSS('color', 'rgb(213, 216, 248)');
   });
 });
 
@@ -167,7 +232,7 @@ test.describe('fichas', () => {
               }
               const score = card.querySelector('.score')?.getBoundingClientRect();
               const art = card.querySelector('.rank-figure .pk')!.getBoundingClientRect();
-              if (score && score.top < art.bottom - 1) problems.push(`${name}: la cifra tapa la ilustración`);
+              if (score && score.top < art.bottom - 1 && score.bottom > art.top + 1) problems.push(`${name}: la cifra tapa la ilustración`);
               // Movimientos: en una línea, o partidos solo entre palabras.
               for (const move of card.querySelectorAll('.move-name')) {
                 const text = move.firstChild as Text;

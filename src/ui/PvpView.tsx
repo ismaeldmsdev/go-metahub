@@ -36,6 +36,25 @@ const tierRange = (tier: Tier): string => {
   return above ? `${TIER_MIN[tier]} a ${score(TIER_MIN[above] - 0.1)}` : `${TIER_MIN[tier]} o más`;
 };
 
+/** Junto a la fuente, en el ⓘ: el rango de cada tier ya se ve en su rótulo. */
+const TierMethod = () => (
+  <div class="hm-info-section">
+    <h3>Cómo se forman los tiers</h3>
+    <p>Son categorías propias de esta aplicación, no oficiales de PvPoke.</p>
+    <ul>
+      {TIERS.map((id) => (
+        <li key={id}>
+          <strong>Tier {id}:</strong> puntuación {tierRange(id)}
+        </li>
+      ))}
+    </ul>
+    <p>
+      Por debajo de {TIER_MIN.C} no hay tier, pero puedes encontrar al Pokémon con el buscador. Las puntuaciones son
+      relativas a cada liga y no sirven para comparar entre ligas. Una diferencia de décimas no es significativa.
+    </p>
+  </div>
+);
+
 interface Selection extends PvpFilters {
   league: League;
 }
@@ -64,6 +83,7 @@ export function PvpCard({ entry, moves, tr, sprites, imagesPending, tiered = tru
       label={label}
       types={entry.types}
       rank={entry.rank}
+      compact
       figure={
         <PokemonImage
           id={spriteId(entry, sprites)}
@@ -151,11 +171,10 @@ function LeaguesView({ sources, initial }: { sources: Sources; initial: League |
 
   return (
     <>
-      <Head>
-        <LeagueButtons league={league} onChange={(id) => change({ league: id })} />
-      </Head>
       <Pin
         search={search}
+        searchBox={<Search value={search} onChange={(value) => change({ search: value })} />}
+        onSearchClose={() => change({ search: '' })}
         groups={[
           tierGroup(TIERS, counts, tier, (id) => change({ tier: id })),
           {
@@ -166,7 +185,7 @@ function LeaguesView({ sources, initial }: { sources: Sources; initial: League |
           },
         ]}
       >
-        <Search value={search} onChange={(value) => change({ search: value })} />
+        <LeagueButtons league={league} onChange={(id) => change({ league: id })} />
       </Pin>
       <div class="meta">
         <InfoLine label="Rankings de PvPoke" alerts={sourceAlerts([pvp])}>
@@ -174,6 +193,7 @@ function LeaguesView({ sources, initial }: { sources: Sources; initial: League |
             Puesto, puntuación y movimientos de <External href="https://pvpoke.com">PvPoke</External>, sin recalcular.
           </p>
           <SourceStatus source={pvp} />
+          <TierMethod />
         </InfoLine>
         {counts && (
           <p class="result-count" role="status">
@@ -197,23 +217,7 @@ function LeaguesView({ sources, initial }: { sources: Sources; initial: League |
         <Placeholder source={pvp} />
       ) : (
         <>
-          <TierCells tiers={TIERS} counts={counts} value={tier} onChange={(id) => change({ tier: id })} />
-          <details class="method">
-            <summary>Cómo se forman los tiers</summary>
-            <p>Son categorías propias de esta aplicación, no oficiales de PvPoke.</p>
-            <ul>
-              {TIERS.map((id) => (
-                <li key={id}>
-                  <strong>Tier {id}:</strong> puntuación {tierRange(id)}
-                </li>
-              ))}
-            </ul>
-            <p>
-              Por debajo de {TIER_MIN.C} no hay tier, pero puedes encontrar al Pokémon con el buscador. Las puntuaciones
-              son relativas a cada liga y no sirven para comparar entre ligas. Una diferencia de décimas no es
-              significativa.
-            </p>
-          </details>
+          <TierCells tiers={TIERS} counts={counts} value={tier} onChange={(id) => change({ tier: id })} inline />
           {groups.length === 0 ? (
             <p class="empty">
               {search.trim()
@@ -266,7 +270,7 @@ export function PvpView({ sources, section }: { sources: Sources; section: strin
   return (
     <>
       {mode === 'copas' ? <Pin>{modes}</Pin> : <Head>{modes}</Head>}
-            {mode === 'normal' && <LeaguesView sources={sources} initial={initial} />}
+      {mode === 'normal' && <LeaguesView sources={sources} initial={initial} />}
       {mode === 'mega' && <MegaView sources={sources} initial={initial} />}
       {mode === 'copas' && <CupsView sources={sources} />}
     </>

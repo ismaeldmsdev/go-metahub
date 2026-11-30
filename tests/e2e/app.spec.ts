@@ -44,8 +44,13 @@ test.describe('secciones', () => {
     await expect(headings).toHaveText([/Tier S 30/, /Tier A 102/, /Tier B 166/, /Tier C 392/]);
     await expect(headings.first()).toContainText('90 o más');
     await expect(headings.nth(1)).toContainText('85 a 89,9');
-    await page.getByText('Cómo se forman los tiers').click();
-    await expect(page.locator('.method')).toContainText('no oficiales de PvPoke');
+    // El criterio va en el ⓘ de la fuente, no en una línea propia.
+    await expect(page.locator('.main > details.method')).toHaveCount(0);
+    await page.getByText('Rankings de PvPoke').click();
+    const info = page.locator('.hm-info-section');
+    await expect(info).toContainText('Cómo se forman los tiers');
+    await expect(info).toContainText('no oficiales de PvPoke');
+    await expect(info).toContainText('Tier A: puntuación 85 a 89,9');
     await page.getByRole('button', { name: /^Tier A/ }).click();
     await expect(headings).toHaveText([/Tier A 102/]);
     await expect(page.locator('.rank-card')).toHaveCount(30);
@@ -61,6 +66,10 @@ test.describe('secciones', () => {
     await open(page);
     const cards = page.locator('.rank-card');
     const search = page.getByRole('searchbox', { name: 'Buscar Pokémon' });
+    // El buscador está tras la lupa, en la fila fija.
+    await expect(search).toBeHidden();
+    await page.getByRole('button', { name: 'Buscar', exact: true }).click();
+    await expect(search).toBeFocused();
     await search.fill('ninetales alola');
     await expect(cards.first()).toContainText('Ninetales de Alola');
     const all = await cards.count();
@@ -79,6 +88,12 @@ test.describe('secciones', () => {
     await expect(page.locator('.tier-group h2')).toHaveText([/Sin tier 1/]);
     await search.fill('zzzz');
     await expect(page.locator('.empty')).toContainText('Ningún Pokémon');
+    // Cerrar la lupa vacía la búsqueda.
+    const toggle = page.getByRole('button', { name: 'Buscar', exact: true });
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await toggle.click();
+    await expect(search).toBeHidden();
+    await expect(page.locator('.tier-group')).toHaveCount(4);
   });
 
   test('incursiones: ahora, próximamente y sus fechas', async ({ page, context }) => {

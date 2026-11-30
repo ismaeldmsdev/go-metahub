@@ -4257,3 +4257,301 @@ html { background: #ffffff; }
 .app .main > h2 {
   background: var(--sec, var(--hm-teal));
 }
+
+/* ---------------- Móvil: PvP compacto, zonas seguras y contraste ---------------- */
+
+/* Fila fija con ligas, lupa y Filtros. Si la letra no cabe, la lupa y Filtros bajan a una segunda línea. */
+.pin-tools > .pin-row:first-child {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+
+.pin-tools .pin-row > .leagues {
+  flex: 1 1 11.5rem;
+  min-width: 0;
+  gap: 4px;
+}
+
+.pin-tools .pin-row > .leagues ~ * {
+  margin-left: auto;
+}
+
+.pin-tools .pin-row > .leagues ~ * ~ * {
+  margin-left: 0;
+}
+
+.app .pin-tools .leagues button {
+  min-height: 44px;
+  padding: 2px 1px;
+  font-size: 0.88rem;
+  line-height: 1.08;
+}
+
+.pin-tools .leagues small {
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.app .pin-tools .leagues [aria-pressed='false'] small {
+  color: var(--hm-muted);
+}
+
+.search-toggle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid var(--hm-teal);
+  border-radius: 50%;
+  background: var(--hm-surface);
+  color: var(--hm-teal-ink);
+}
+
+.search-toggle .icon {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.2;
+}
+
+.app .search-toggle.search-on {
+  border-color: var(--hm-orange);
+  background: var(--hm-orange);
+  color: #2b1a00;
+}
+
+.pin-search {
+  margin-top: 6px;
+}
+
+.pin-search[hidden] {
+  display: none;
+}
+
+/* El campo está en la fila fija, siempre a la vista: al escribir, el navegador no debe mover la página para enseñarlo. */
+html:has(.pin-search:not([hidden])) {
+  scroll-padding-top: 0;
+}
+
+.app .pin-search input {
+  scroll-margin: 0;
+}
+
+/* Filtro de tiers en una línea: «S 30». Vuelve a dos si la letra es grande. */
+.app .tier-filter.tier-inline button {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0 5px;
+  min-height: 44px;
+}
+
+.tier-inline small {
+  font-size: 0.8rem;
+}
+
+/* Ficha compacta: tipos junto al nombre, cifra arriba y la ilustración algo menor. La letra no cambia. */
+.rank-compact {
+  grid-template-columns: 40px minmax(0, 1fr) 92px;
+  contain-intrinsic-size: auto 120px;
+}
+
+.rank-compact .rank-side {
+  gap: 6px;
+  padding-top: 9px;
+}
+
+.rank-compact .rank-body {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: start;
+  gap: 4px 6px;
+  padding: 9px 2px 10px 4px;
+}
+
+.rank-compact .rank-body > .pokemon-name {
+  max-width: 100%;
+}
+
+.rank-compact .rank-body > .moves {
+  flex-basis: 100%;
+  margin-top: 2px;
+}
+
+.rank-compact .rank-figure {
+  padding: 7px 12px 8px 0;
+}
+
+.app .rank-compact .rank-figure .pk {
+  width: 80px;
+  height: 80px;
+  margin-right: -4px;
+}
+
+.rank-compact .score {
+  order: -1;
+  margin: 0;
+}
+
+/* «puntos» en cada ficha sobraba a la vista: queda para el lector de pantalla y en el rótulo del tier. */
+.rank-compact .score small:not(.tied) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* La franja del reloj: un borde fijo del color de la cabecera, para que Safari la tiña igual.
+   Al desplazarse, cuando ya no hay cabecera, toma el fondo de la sección, que es el de la fila fija. */
+.app .statusbar {
+  height: max(env(safe-area-inset-top, 0px), 1px);
+  pointer-events: none;
+}
+
+@keyframes band-tint {
+  to {
+    background: var(--hm-bg1);
+    box-shadow: none;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (max-width: 759px), (max-height: 500px) {
+    .app .statusbar {
+      animation: band-tint linear both;
+      animation-timeline: scroll(root);
+      animation-range: 30px 58px;
+    }
+  }
+}
+
+/* Barra inferior: el icono activo, oscuro sobre naranja; la etiqueta, en un naranja más oscuro sobre blanco. */
+.app .nav a[aria-current] .nav-icon {
+  color: #2b1a00;
+}
+
+.app .nav a:not([aria-current]) {
+  color: color-mix(in srgb, var(--hm-muted) 70%, var(--hm-ink));
+}
+
+@media (prefers-color-scheme: light) {
+  .app .nav a[aria-current] {
+    color: #a85a00;
+  }
+}
+
+/* Mientras se escribe, la barra inferior no ocupa sitio encima del teclado (Android la sube con él). */
+@media (max-width: 759px) and (pointer: coarse) {
+  .app:has(input[type='search']:focus) .nav {
+    display: none;
+  }
+}
+
+/* Pantallas anchas, incluido el móvil en horizontal: márgenes que respetan la isla dinámica. */
+@media (min-width: 760px) {
+  .app .header {
+    padding-left: max(16px, env(safe-area-inset-left));
+  }
+
+  .app .nav {
+    padding-right: max(8px, env(safe-area-inset-right));
+  }
+
+  .main {
+    grid-template-columns:
+      minmax(max(16px, env(safe-area-inset-left)), 1fr) minmax(0, 1080px)
+      minmax(max(16px, env(safe-area-inset-right)), 1fr);
+  }
+
+  .head,
+  .pin {
+    padding-left: max(16px, env(safe-area-inset-left), calc((100% - 1080px) / 2));
+    padding-right: max(16px, env(safe-area-inset-right), calc((100% - 1080px) / 2));
+  }
+
+  /* Sin círculo: el icono activo y su texto, en naranja con la raya debajo. */
+  .app .nav a[aria-current] .nav-icon {
+    background: none;
+    color: inherit;
+  }
+
+  .app .nav a:hover {
+    color: var(--hm-ink);
+  }
+}
+
+/* Móvil en horizontal: con tan poca altura, la cabecera se va con la página y solo queda la fila fija. */
+@media (min-width: 760px) and (max-height: 500px) {
+  :root {
+    --pin-top: 0px;
+  }
+
+  .topbar {
+    position: static;
+  }
+}
+
+/* Controles táctiles de al menos 44 px de alto, sin cambiar cómo se ven. */
+.hm-doubt-link {
+  position: relative;
+}
+
+.hm-doubt-link::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: max(44px, 100%);
+  transform: translateY(-50%);
+}
+
+.event .link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+}
+
+/* «Más adelante» en Incursiones: el rótulo plegable, con alto de dedo. */
+.gone > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+
+/* En las fichas de Próximamente: el título enlazado y «Sin confirmar ⓘ», con alto de dedo. */
+a.hm-card-title {
+  position: relative;
+  z-index: 1;
+  min-height: 44px;
+  align-content: center;
+}
+
+.hm-card .doubt summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* La flecha del desplegable, junto al texto (antes salía como una raya). */
+.hm-card .doubt summary::after {
+  margin: 0 0 4px 6px;
+}
+
+.hm-card .doubt summary::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 44px;
+  transform: translateY(-50%);
+}

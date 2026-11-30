@@ -46,6 +46,9 @@ test.describe('ligas Mega y copas', () => {
     await pick(page, ['Variante', 'Megas']);
     await expect(cards.nth(1)).toContainText('Mega-Malamar');
     await expect(cards.nth(1)).toContainText('Puesto 31');
+    // Como en las ligas normales: ligas, lupa y Filtros en la fila fija.
+    await expect(page.locator('.pin .leagues')).toBeVisible();
+    await page.getByRole('button', { name: 'Buscar', exact: true }).click();
     await page.getByRole('searchbox').fill('zzzz');
     await expect(page.locator('.empty')).toContainText('Ningún Pokémon');
     expect(errors).toEqual([]);
